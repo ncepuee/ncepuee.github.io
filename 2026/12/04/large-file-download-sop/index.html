@@ -20,29 +20,30 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"ncepuee.github.io","root":"/","images":"/images","scheme":"Pisces","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="下一个几百 MB 的安装包时，Wi-Fi 的标称速度不等于到下载服务器的实际速度。我的做法是：先核对官方版本，测单连接；能分段的就并行续传；完整下载后核对哈希，再安装。">
+    <meta name="description" content="安装包、科研数据集、模型权重、系统镜像和大型压缩包都可以用这套流程：先确认要下的是哪一个文件，再决定要不要分段；下载完先校验，最后才安装、解压或导入。 如果浏览器下载稳定，可以跳过测速与调参。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="大文件下载 SOP：分段续传、测速与校验">
+<meta property="og:title" content="大文件下载 SOP：从检查链接到续传和校验">
 <meta property="og:url" content="https://ncepuee.github.io/2026/12/04/large-file-download-sop/index.html">
 <meta property="og:site_name" content="School boy">
-<meta property="og:description" content="下一个几百 MB 的安装包时，Wi-Fi 的标称速度不等于到下载服务器的实际速度。我的做法是：先核对官方版本，测单连接；能分段的就并行续传；完整下载后核对哈希，再安装。">
+<meta property="og:description" content="安装包、科研数据集、模型权重、系统镜像和大型压缩包都可以用这套流程：先确认要下的是哪一个文件，再决定要不要分段；下载完先校验，最后才安装、解压或导入。 如果浏览器下载稳定，可以跳过测速与调参。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-12-04T15:59:46.000Z">
-<meta property="article:modified_time" content="2026-12-04T16:00:01.884Z">
+<meta property="article:modified_time" content="2026-12-04T16:17:46.646Z">
 <meta property="article:author" content="菜菜的黄">
-<meta property="article:tag" content="aria2">
 <meta property="article:tag" content="大文件下载">
-<meta property="article:tag" content="macOS">
+<meta property="article:tag" content="断点续传">
+<meta property="article:tag" content="aria2">
+<meta property="article:tag" content="校验">
 <meta name="twitter:card" content="summary">
 
 
 <link rel="canonical" href="https://ncepuee.github.io/2026/12/04/large-file-download-sop/">
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://ncepuee.github.io/2026/12/04/large-file-download-sop/","path":"2026/12/04/large-file-download-sop/","title":"大文件下载 SOP：分段续传、测速与校验"}</script>
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://ncepuee.github.io/2026/12/04/large-file-download-sop/","path":"2026/12/04/large-file-download-sop/","title":"大文件下载 SOP：从检查链接到续传和校验"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
-<title>大文件下载 SOP：分段续传、测速与校验 | School boy</title>
+<title>大文件下载 SOP：从检查链接到续传和校验 | School boy</title>
   
 
 
@@ -138,7 +139,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E5%85%88%E7%A1%AE%E8%AE%A4%E6%9D%A5%E6%BA%90%E3%80%81%E7%89%88%E6%9C%AC%E4%B8%8E%E6%9E%B6%E6%9E%84"><span class="nav-number">1.</span> <span class="nav-text">1. 先确认来源、版本与架构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E5%85%88%E6%B5%8B%EF%BC%8C%E5%86%8D%E5%86%B3%E5%AE%9A%E6%98%AF%E5%90%A6%E5%88%86%E6%AE%B5"><span class="nav-number">2.</span> <span class="nav-text">2. 先测，再决定是否分段</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E4%BD%BF%E7%94%A8-aria2-%E6%88%96-Neat-Download-Manager-%E5%B9%B6%E8%A1%8C%E7%BB%AD%E4%BC%A0"><span class="nav-number">3.</span> <span class="nav-text">3. 使用 aria2 或 Neat Download Manager 并行续传</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E4%B8%8B%E8%BD%BD%E5%AE%8C%E6%88%90%E5%90%8E%E6%A0%A1%E9%AA%8C%EF%BC%8C%E5%86%8D%E5%AE%89%E8%A3%85"><span class="nav-number">4.</span> <span class="nav-text">4. 下载完成后校验，再安装</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9C%AC%E6%AC%A1%E8%A7%82%E5%AF%9F%EF%BC%9A%E6%8F%90%E9%80%9F%E5%A4%9A%E5%B0%91%EF%BC%8C%E5%8F%96%E5%86%B3%E4%BA%8E%E8%BF%9E%E6%8E%A5%E5%92%8C%E6%97%B6%E6%AE%B5"><span class="nav-number">5.</span> <span class="nav-text">本次观察：提速多少，取决于连接和时段</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E9%A1%B5%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95"><span class="nav-number">1.</span> <span class="nav-text">一页检查清单</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E5%8F%96%E5%BE%97%E6%AD%A3%E7%A1%AE%E7%9A%84%E6%96%87%E4%BB%B6%E5%9C%B0%E5%9D%80"><span class="nav-number">2.</span> <span class="nav-text">1. 取得正确的文件地址</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%85%A2%E7%9A%84%E6%97%B6%E5%80%99%EF%BC%8C%E5%85%88%E6%B5%8B%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%98%AF%E5%90%A6%E6%94%AF%E6%8C%81%E5%88%86%E6%AE%B5"><span class="nav-number">3.</span> <span class="nav-text">2. 慢的时候，先测服务器是否支持分段</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E9%80%89%E6%8B%A9%E4%B8%8B%E8%BD%BD%E4%B8%8E%E7%BB%AD%E4%BC%A0%E6%96%B9%E5%BC%8F"><span class="nav-number">4.</span> <span class="nav-text">3. 选择下载与续传方式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E6%A0%A1%E9%AA%8C%E4%B8%8E%E4%BA%A4%E4%BB%98"><span class="nav-number">5.</span> <span class="nav-text">4. 校验与交付</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%99%84%EF%BC%9A%E4%B8%80%E6%AC%A1%E5%AE%9E%E9%99%85%E4%B8%8B%E8%BD%BD%E8%A7%82%E5%AF%9F"><span class="nav-number">6.</span> <span class="nav-text">附：一次实际下载观察</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -164,7 +165,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">149</span>
+        <span class="site-state-item-count">150</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -209,12 +210,12 @@
     </span>
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="大文件下载 SOP：分段续传、测速与校验 | School boy">
+      <meta itemprop="name" content="大文件下载 SOP：从检查链接到续传和校验 | School boy">
       <meta itemprop="description" content="">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
-          大文件下载 SOP：分段续传、测速与校验
+          大文件下载 SOP：从检查链接到续传和校验
         </h1>
 
         <div class="post-meta-container">
@@ -232,7 +233,7 @@
         <i class="far fa-calendar-check"></i>
       </span>
       <span class="post-meta-item-text">更新于</span>
-      <time title="修改时间：2026-12-05 00:00:01" itemprop="dateModified" datetime="2026-12-05T00:00:01+08:00">2026-12-05</time>
+      <time title="修改时间：2026-12-05 00:17:46" itemprop="dateModified" datetime="2026-12-05T00:17:46+08:00">2026-12-05</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -253,49 +254,59 @@
     
     
     
-    <div class="post-body" itemprop="articleBody"><p>下一个几百 MB 的安装包时，Wi-Fi 的标称速度不等于到下载服务器的实际速度。我的做法是：<strong>先核对官方版本，测单连接；能分段的就并行续传；完整下载后核对哈希，再安装。</strong></p>
+    <div class="post-body" itemprop="articleBody"><p>安装包、科研数据集、模型权重、系统镜像和大型压缩包都可以用这套流程：<strong>先确认要下的是哪一个文件，再决定要不要分段；下载完先校验，最后才安装、解压或导入。</strong> 如果浏览器下载稳定，可以跳过测速与调参。</p>
 <span id="more"></span>
 
-<h2 id="1-先确认来源、版本与架构"><a href="#1-先确认来源、版本与架构" class="headerlink" title="1. 先确认来源、版本与架构"></a>1. 先确认来源、版本与架构</h2><p>以 <a target="_blank" rel="noopener" href="https://github.com/stablyai/orca/releases/tag/v1.4.290">Orca 的官方发布页</a>为例，Apple Silicon 选 <code>orca-macos-arm64.dmg</code>，Intel Mac 选对应的 Intel 版本。这个案例的 ARM64 安装包为 <strong>262,967,454 字节</strong>（约 263 MB）。下载链接和哈希都应与同一版本、同一架构对应。分享时只放官方发布链接，不贴带临时授权参数的重定向链接。</p>
-<h2 id="2-先测，再决定是否分段"><a href="#2-先测，再决定是否分段" class="headerlink" title="2. 先测，再决定是否分段"></a>2. 先测，再决定是否分段</h2><p>单连接如果明显慢，可以用小范围请求检查源站是否支持分段。下面的测试不保存文件，并限制最长运行时间：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">url=<span class="string">&#x27;https://github.com/stablyai/orca/releases/download/v1.4.290/orca-macos-arm64.dmg&#x27;</span></span><br><span class="line">curl --<span class="built_in">disable</span> --noproxy <span class="string">&#x27;*&#x27;</span> --fail --location --range 0-65535 \</span><br><span class="line">  --connect-timeout 8 --max-time 20 --output /dev/null \</span><br><span class="line">  --write-out <span class="string">&#x27;HTTP %&#123;http_code&#125;; bytes=%&#123;size_download&#125;; B/s=%&#123;speed_download&#125;\n&#x27;</span> <span class="string">&quot;<span class="variable">$url</span>&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p>最终返回 <strong>206</strong> 且下载 <strong>65,536 字节</strong>，说明这次请求拿到了指定分段；返回 200 表示服务器可能忽略范围请求，不要把它当成分段已验证。此命令为单次直连测试，不会更改系统代理；如果网络由 VPN 或 TUN 透明接管，应用层禁用代理不保证绕过该路由。小请求的平均值含重定向和握手，不适合直接拿来估算完整文件的下载时间。</p>
-<h2 id="3-使用-aria2-或-Neat-Download-Manager-并行续传"><a href="#3-使用-aria2-或-Neat-Download-Manager-并行续传" class="headerlink" title="3. 使用 aria2 或 Neat Download Manager 并行续传"></a>3. 使用 aria2 或 Neat Download Manager 并行续传</h2><p><strong>终端：</strong>从 4 到 8 个连接开始，用同一文件观察几十秒的稳定速度，再决定是否调整。下面给出 8 连接的直连示例：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">aria2c --no-conf=<span class="literal">true</span> --no-proxy=<span class="string">&#x27;*&#x27;</span> --<span class="built_in">continue</span>=<span class="literal">true</span> \</span><br><span class="line">  --<span class="built_in">split</span>=8 --max-connection-per-server=8 --min-split-size=4M \</span><br><span class="line">  --file-allocation=none --auto-file-renaming=<span class="literal">false</span> \</span><br><span class="line">  --<span class="built_in">dir</span>=<span class="string">&quot;<span class="variable">$HOME</span>/Downloads&quot;</span> --out=orca-macos-arm64.dmg <span class="string">&quot;<span class="variable">$url</span>&quot;</span></span><br></pre></td></tr></table></figure>
-
-<p><strong>图形界面：</strong>把官方发布链接交给 <a target="_blank" rel="noopener" href="https://www.neatdownloadmanager.com/index.php/en">Neat Download Manager</a>，观察速度和进度，再调连接数。它的动态分段会用多条连接取同一个文件的不同部分；并不是每个服务器都允许这么做，也不是连接越多越快。</p>
-<ul>
-<li>切换下载器前，先停掉正在写同一个文件的任务，别让两个程序同时写同一路径。</li>
-<li>从顺序下载切到 aria2 时，确认半成品来自<strong>同一个版本和同一个文件</strong>；不确定就另存为，不覆盖已有文件。aria2 断点续传时保留同目录的 <code>.aria2</code> 控制文件。</li>
-<li>并行下载可能提前写入文件后段，磁盘显示的文件大小不等于已完成进度。以下载器的进度为准，最终以哈希为准。</li>
-<li>若出现 429、连接重置或提速不明显，就减少连接数或退回单连接。终端用法见 <a target="_blank" rel="noopener" href="https://aria2.github.io/manual/en/html/aria2c.html">aria2 官方手册</a>。</li>
-</ul>
-<h2 id="4-下载完成后校验，再安装"><a href="#4-下载完成后校验，再安装" class="headerlink" title="4. 下载完成后校验，再安装"></a>4. 下载完成后校验，再安装</h2><p>下例的期望值来自 <a target="_blank" rel="noopener" href="https://github.com/stablyai/homebrew-orca">Orca 的官方 Homebrew 仓库</a> 对该版本 ARM64 安装包的 SHA‑256。其他版本不能沿用这个值。</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> <span class="string">&quot;<span class="variable">$HOME</span>/Downloads&quot;</span> &amp;&amp;</span><br><span class="line"><span class="built_in">printf</span> <span class="string">&#x27;%s  %s\n&#x27;</span> \</span><br><span class="line">  <span class="string">&#x27;0331a6ce1f3626b99ab18979071a03fa3fe8d5831666e2383c00bcc1c96d89b7&#x27;</span> \</span><br><span class="line">  <span class="string">&#x27;orca-macos-arm64.dmg&#x27;</span> | shasum -a 256 -c -</span><br></pre></td></tr></table></figure>
-
-<p>显示 <code>OK</code> 后再打开 DMG，按提示把应用移到「应用程序」。如果哈希不匹配，不要安装，回官方发布页核对版本、架构和文件，再续传或重下。若已经通过下载器拿到了校验通过的 DMG，无需为了安装再重复下载一次。</p>
-<h2 id="本次观察：提速多少，取决于连接和时段"><a href="#本次观察：提速多少，取决于连接和时段" class="headerlink" title="本次观察：提速多少，取决于连接和时段"></a>本次观察：提速多少，取决于连接和时段</h2><table>
+<h2 id="一页检查清单"><a href="#一页检查清单" class="headerlink" title="一页检查清单"></a>一页检查清单</h2><table>
 <thead>
 <tr>
-<th>方法</th>
-<th>当次观测</th>
+<th>阶段</th>
+<th>要确认什么</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>curl 单连接直连</td>
-<td>一个 7 秒样本约 52 KB&#x2F;s（0.41 Mbps）</td>
+<td>开始前</td>
+<td>从官方发布页取得真实下载地址；核对版本、文件名、大小、系统或架构；有多卷就列齐；确认磁盘能放下原文件和解压结果。</td>
 </tr>
 <tr>
-<td>aria2 八连接直连</td>
-<td>一次进度采样约 580 KiB&#x2F;s（4.8 Mbps）</td>
+<td>速度太慢</td>
+<td>先看同一文件几十秒的实际速率。有范围请求支持时，从 4–8 条连接试起；没有明显提升，或出现 429、频繁重置，就降低并发。</td>
 </tr>
 <tr>
-<td>Neat Download Manager</td>
-<td>界面读数从约 1.2 Mbps 升到约 2.3 Mbps；后一个读数来自调至 32 连接后</td>
+<td>下载中断</td>
+<td>用原下载器续传。只有确认 URL 仍指向同一版本、同一个文件时，才沿用旧的部分数据。不要让两个程序写同一个目标文件。</td>
+</tr>
+<tr>
+<td>下载完成</td>
+<td>对照官方文件大小与 SHA‑256 或 SHA‑512；有官方签名可进一步验证。校验不匹配，就先别打开、解压或执行。</td>
 </tr>
 </tbody></table>
-<p>这些读数是不同时间的短时观察，不是严格对照跑分，也不证明 8 或 32 条连接能普遍提速。<strong>Mbps 是兆比特每秒，KB&#x2F;s 是千字节每秒</strong>；用同一单位再比较。最终用 Neat 下载的官方包通过了 SHA‑256 校验，安装后的版本确认为 1.4.290。</p>
+<h2 id="1-取得正确的文件地址"><a href="#1-取得正确的文件地址" class="headerlink" title="1. 取得正确的文件地址"></a>1. 取得正确的文件地址</h2><p>优先用发行方的发布页、官方存储或机构镜像。复制的是<strong>下载链接</strong>，不是介绍页面地址；先确认它没有跳到登录页或错误页。</p>
+<ul>
+<li><strong>安装包或系统镜像：</strong>核对操作系统、架构、版本和发行渠道。</li>
+<li><strong>数据集或模型权重：</strong>核对版本、授权、分片清单与各分片哈希，不要把某个分片当成全量。</li>
+<li><strong>压缩包：</strong>预留解压空间；多卷要齐全，按发布方说明从第一卷开始解压。</li>
+</ul>
+<p>需要登录的资源优先走发行方指定的浏览器、客户端或命令行流程。不要把 Cookie、令牌或带签名的临时地址写进共享脚本、截图或博客。</p>
+<h2 id="2-慢的时候，先测服务器是否支持分段"><a href="#2-慢的时候，先测服务器是否支持分段" class="headerlink" title="2. 慢的时候，先测服务器是否支持分段"></a>2. 慢的时候，先测服务器是否支持分段</h2><p>这里的 URL 和文件名都是占位符。把 <code>url</code> 换成<strong>真实文件</strong>的官方下载地址。下面只请求 64 KiB，不保存结果：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">url=<span class="string">&#x27;https://example.com/path/to/large-file.zip&#x27;</span></span><br><span class="line">out=<span class="string">&#x27;large-file.zip&#x27;</span></span><br><span class="line"></span><br><span class="line">curl --fail --location --range 0-65535 \</span><br><span class="line">  --connect-timeout 8 --max-time 20 --output /dev/null \</span><br><span class="line">  --write-out <span class="string">&#x27;HTTP %&#123;http_code&#125;; bytes=%&#123;size_download&#125;\n&#x27;</span> <span class="string">&quot;<span class="variable">$url</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>对足够大的文件，最终响应为 <strong>206</strong>、收到 <strong>65,536 字节</strong>，说明这次确实取到了指定分段。<strong>200</strong> 可能表示服务器忽略了范围请求；先用单连接，不要直接开很多连接。不要把这个小测试的速度当成实际下载速度，它会受握手和跳转影响。</p>
+<h2 id="3-选择下载与续传方式"><a href="#3-选择下载与续传方式" class="headerlink" title="3. 选择下载与续传方式"></a>3. 选择下载与续传方式</h2><p><strong>单连接或普通浏览器已经够快：</strong>直接用浏览器，或用 curl。下例把未完成的数据留在 <code>.part</code>，下一次运行同一命令可以尝试续传；完成并校验后再改回正式文件名：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl --fail --location --continue-at - --output <span class="string">&quot;<span class="variable">$&#123;out&#125;</span>.part&quot;</span> <span class="string">&quot;<span class="variable">$url</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>单连接慢且支持分段：</strong>用 <a target="_blank" rel="noopener" href="https://aria2.github.io/manual/en/html/aria2c.html">aria2</a> 或 <a target="_blank" rel="noopener" href="https://www.neatdownloadmanager.com/index.php/en">Neat Download Manager</a>。先设 4–8 条连接，按稳定速率调整。终端示例：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">aria2c --<span class="built_in">continue</span>=<span class="literal">true</span> --<span class="built_in">split</span>=8 --max-connection-per-server=8 \</span><br><span class="line">  --min-split-size=4M --file-allocation=none \</span><br><span class="line">  --auto-file-renaming=<span class="literal">false</span> --out=<span class="string">&quot;<span class="variable">$out</span>&quot;</span> <span class="string">&quot;<span class="variable">$url</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>保留 aria2 的 <code>.aria2</code> 控制文件，用同一输出目录与文件名继续。更换下载器时，只有确认残片来自同一文件、且是从文件开头顺序写入的，才尝试复用。并行下载可能先写文件后段，所以看下载器的进度，不只看磁盘显示的文件大小。</p>
+<p>如果链接过期，回官方页面获取新链接，核对它仍是同一版本再续传。如果收到 416，先核对本地文件是否已经完整，或者新链接的文件是否已经变化；不要直接删除已下载数据。切换代理也不是必要步骤，测速时只比较你有权限使用的网络路径，不必改系统全局设置。</p>
+<h2 id="4-校验与交付"><a href="#4-校验与交付" class="headerlink" title="4. 校验与交付"></a>4. 校验与交付</h2><p>先在官方发布页查找对应版本和文件的哈希。以下都以 SHA‑256 为例；如果保存为 <code>.part</code>，校验时用实际文件名：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># macOS</span></span><br><span class="line">shasum -a 256 <span class="string">&quot;<span class="variable">$out</span>&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># Linux</span></span><br><span class="line"><span class="built_in">sha256sum</span> <span class="string">&quot;<span class="variable">$out</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Windows PowerShell</span></span><br><span class="line"><span class="built_in">Get-FileHash</span> <span class="literal">-Algorithm</span> SHA256 <span class="literal">-LiteralPath</span> <span class="string">&#x27;.\large-file.zip&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>逐字比较输出与官方值，大小写不影响十六进制哈希。对数据集和模型分片逐个校验；有签名时，按发行方说明验证签名。<strong>没有官方哈希时，自己计算出的值只能用来做之后的比对，不能独立证明文件来自发行方。</strong> 校验不匹配就停在这一步。</p>
+<h2 id="附：一次实际下载观察"><a href="#附：一次实际下载观察" class="headerlink" title="附：一次实际下载观察"></a>附：一次实际下载观察</h2><p>下载约 263 MB 的 Orca 安装包时，单连接一个短样本约 52 KB&#x2F;s；aria2 八连接一次采样约 580 KiB&#x2F;s。最终使用通过官方校验的安装包完成安装。两次采样时段不同，这不代表任何站点都能提速十倍。实际比较时统一单位，<strong>1 字节等于 8 比特</strong>，不要把 Mbps 和 MB&#x2F;s 直接比较。</p>
 
     </div>
 
@@ -305,9 +316,10 @@
 
     <footer class="post-footer">
           <div class="post-tags">
-              <a href="/tags/aria2/" rel="tag"># aria2</a>
               <a href="/tags/%E5%A4%A7%E6%96%87%E4%BB%B6%E4%B8%8B%E8%BD%BD/" rel="tag"># 大文件下载</a>
-              <a href="/tags/macOS/" rel="tag"># macOS</a>
+              <a href="/tags/%E6%96%AD%E7%82%B9%E7%BB%AD%E4%BC%A0/" rel="tag"># 断点续传</a>
+              <a href="/tags/aria2/" rel="tag"># aria2</a>
+              <a href="/tags/%E6%A0%A1%E9%AA%8C/" rel="tag"># 校验</a>
           </div>
 
         
