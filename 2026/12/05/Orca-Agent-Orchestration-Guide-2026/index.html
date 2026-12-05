@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/liudalogometal.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/liudalogometal.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/liudalogometal.png">
+  <link rel="mask-icon" href="/images/liudalogometal.png" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"ncepuee.github.io","root":"/","images":"/images","scheme":"Pisces","darkmode":true,"version":"8.27.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"prism":false,"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="一、为什么要用 Orca Orchestration？让 AI 一次性完成一个小任务，直接在对话里交代就行。遇到研究、写作、开发等多阶段任务，工作之间有先后关系，或者几位 Agent 需要并行推进时，只靠一条长提示词就不容易管理：哪个环节完成了、下一步能不能开始、失败后该找谁，都可能混在对话记录里。 Orca Orchestration 把这类协作变成可跟踪的工作流：先定义要做的事情，再把合适的部">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Orca 多 Agent 协作实战：Run、Task 与 Worker 编排指南（2026）">
+<meta property="og:url" content="https://ncepuee.github.io/2026/12/05/Orca-Agent-Orchestration-Guide-2026/index.html">
+<meta property="og:site_name" content="School boy">
+<meta property="og:description" content="一、为什么要用 Orca Orchestration？让 AI 一次性完成一个小任务，直接在对话里交代就行。遇到研究、写作、开发等多阶段任务，工作之间有先后关系，或者几位 Agent 需要并行推进时，只靠一条长提示词就不容易管理：哪个环节完成了、下一步能不能开始、失败后该找谁，都可能混在对话记录里。 Orca Orchestration 把这类协作变成可跟踪的工作流：先定义要做的事情，再把合适的部">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-05T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-05T07:08:37.734Z">
+<meta property="article:author" content="菜菜的黄">
+<meta property="article:tag" content="2026">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="效率工具">
+<meta property="article:tag" content="多Agent">
+<meta property="article:tag" content="Orca">
+<meta property="article:tag" content="Agent编排">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://ncepuee.github.io/2026/12/05/Orca-Agent-Orchestration-Guide-2026/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://ncepuee.github.io/2026/12/05/Orca-Agent-Orchestration-Guide-2026/","path":"2026/12/05/Orca-Agent-Orchestration-Guide-2026/","title":"Orca 多 Agent 协作实战：Run、Task 与 Worker 编排指南（2026）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Orca 多 Agent 协作实战：Run、Task 与 Worker 编排指南（2026） | School boy</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  
+
+
+
+
+
+
+  
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js","integrity":"sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">School boy</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">不妄动，不滥言，不苟求，不虚行</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+  </ul>
+</nav>
+
+
+
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E7%94%A8-Orca-Orchestration%EF%BC%9F"><span class="nav-number">1.</span> <span class="nav-text">一、为什么要用 Orca Orchestration？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E5%85%88%E5%BC%84%E6%87%82%E4%B8%89%E4%B8%AA%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="nav-number">2.</span> <span class="nav-text">二、先弄懂三个基本概念</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%80%BC%E5%BE%97%E6%8B%86%E5%88%86%EF%BC%9F"><span class="nav-number">3.</span> <span class="nav-text">三、什么时候值得拆分？</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E4%BB%8E%E4%B8%80%E4%B8%AA-Worker-%E5%BC%80%E5%A7%8B"><span class="nav-number">4.</span> <span class="nav-text">四、从一个 Worker 开始</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E6%8A%8A%E5%A4%8D%E6%9D%82%E5%B7%A5%E4%BD%9C%E6%8B%86%E6%88%90-Task-%E5%9B%BE"><span class="nav-number">5.</span> <span class="nav-text">五、把复杂工作拆成 Task 图</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E9%80%89%E6%8B%A9%E5%90%88%E9%80%82%E7%9A%84%E5%B7%A5%E4%BD%9C%E5%8C%BA"><span class="nav-number">6.</span> <span class="nav-text">六、选择合适的工作区</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E7%8A%B6%E6%80%81%E3%80%81%E6%B6%88%E6%81%AF%E5%92%8C%E4%BA%BA%E5%B7%A5%E5%86%B3%E7%AD%96"><span class="nav-number">7.</span> <span class="nav-text">七、状态、消息和人工决策</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9F%A5%E7%9C%8B%E8%BF%9B%E5%BA%A6%E4%B8%8E%E7%BB%93%E6%9E%9C"><span class="nav-number">7.1.</span> <span class="nav-text">查看进度与结果</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%99-Worker-%E5%8F%91%E9%80%81%E6%B6%88%E6%81%AF"><span class="nav-number">7.2.</span> <span class="nav-text">给 Worker 发送消息</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9C%80%E8%A6%81%E4%BA%BA%E5%B7%A5%E6%8B%8D%E6%9D%BF%E6%97%B6%E8%AE%BE%E7%BD%AE%E5%86%B3%E7%AD%96%E9%97%A8"><span class="nav-number">7.3.</span> <span class="nav-text">需要人工拍板时设置决策门</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E4%B8%80%E4%B8%AA%E7%A8%B3%E5%A6%A5%E7%9A%84%E7%BC%96%E6%8E%92%E8%8A%82%E5%A5%8F"><span class="nav-number">8.</span> <span class="nav-text">八、一个稳妥的编排节奏</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="nav-number">9.</span> <span class="nav-text">九、常见问题</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Task-%E5%BB%BA%E5%A5%BD%E4%BA%86%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E6%B2%A1%E6%9C%89-Worker-%E5%BC%80%E5%A7%8B%E5%B7%A5%E4%BD%9C%EF%BC%9F"><span class="nav-number">9.1.</span> <span class="nav-text">Task 建好了，为什么没有 Worker 开始工作？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%80%E4%B8%AA-Task-%E8%BF%98%E4%B8%8D%E8%83%BD%E6%89%A7%E8%A1%8C%EF%BC%9F"><span class="nav-number">9.2.</span> <span class="nav-text">为什么一个 Task 还不能执行？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Worker-%E5%A4%B1%E8%B4%A5%E5%90%8E%E6%80%8E%E4%B9%88%E5%8A%9E%EF%BC%9F"><span class="nav-number">9.3.</span> <span class="nav-text">Worker 失败后怎么办？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%89%80%E6%9C%89%E5%B7%A5%E4%BD%9C%E9%83%BD%E9%9C%80%E8%A6%81%E5%BB%BA-Run-%E5%90%97%EF%BC%9F"><span class="nav-number">9.4.</span> <span class="nav-text">所有工作都需要建 Run 吗？</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AE%98%E6%96%B9%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="nav-number">10.</span> <span class="nav-text">官方参考资料</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%80%BB%E7%BB%93"><span class="nav-number">11.</span> <span class="nav-text">总结</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="菜菜的黄"
+      src="/images/avatar.png">
+  <p class="site-author-name" itemprop="name">菜菜的黄</p>
+  <div class="site-description" itemprop="description">记录科研生活</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">47</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">17</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">152</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/ncepuee" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;ncepuee" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://ncepuee.github.io/2026/12/05/Orca-Agent-Orchestration-Guide-2026/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.png">
+      <meta itemprop="name" content="菜菜的黄">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="School boy">
+      <meta itemprop="description" content="记录科研生活">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Orca 多 Agent 协作实战：Run、Task 与 Worker 编排指南（2026） | School boy">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Orca 多 Agent 协作实战：Run、Task 与 Worker 编排指南（2026）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+      
+
+      <time title="创建时间：2026-12-05 10:00:00 / 修改时间：15:08:37" itemprop="dateCreated datePublished" datetime="2026-12-05T10:00:00+08:00">2026-12-05</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/AI%E5%B7%A5%E5%85%B7/" itemprop="url" rel="index"><span itemprop="name">AI工具</span></a>
+        </span>
+    </span>
+
+  
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="一、为什么要用-Orca-Orchestration？"><a href="#一、为什么要用-Orca-Orchestration？" class="headerlink" title="一、为什么要用 Orca Orchestration？"></a>一、为什么要用 Orca Orchestration？</h2><p>让 AI 一次性完成一个小任务，直接在对话里交代就行。遇到研究、写作、开发等多阶段任务，工作之间有先后关系，或者几位 Agent 需要并行推进时，只靠一条长提示词就不容易管理：哪个环节完成了、下一步能不能开始、失败后该找谁，都可能混在对话记录里。</p>
+<p>Orca Orchestration 把这类协作变成可跟踪的工作流：先定义要做的事情，再把合适的部分分配给 Worker，最后由协调者收集结果、处理阻塞并推进后续任务。</p>
+<p>Orchestration 目前仍属于实验功能。首次使用时，请先查看 Orca 设置中的 Experimental 选项，并确认本机 <code>orca status --json</code> 能正常返回；实验功能的入口和启用方式可能随版本调整。</p>
+<span id="more"></span>
+
+<h2 id="二、先弄懂三个基本概念"><a href="#二、先弄懂三个基本概念" class="headerlink" title="二、先弄懂三个基本概念"></a>二、先弄懂三个基本概念</h2><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>可以把它理解成</th>
+<th>主要职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Run</strong></td>
+<td>一次协作项目</td>
+<td>保存总体目标和协调收件箱；Task 图围绕 Run 组织</td>
+</tr>
+<tr>
+<td><strong>Task</strong></td>
+<td>一项有明确交付物的工作</td>
+<td>描述工作内容、依赖关系、状态和结果</td>
+</tr>
+<tr>
+<td><strong>Dispatch &#x2F; Worker</strong></td>
+<td>一次派工与执行者</td>
+<td>Dispatch 是 Task 的一次执行尝试；Worker 是实际接手工作的 Agent</td>
+</tr>
+</tbody></table>
+<p>简单记忆：<strong>Run 管一组协作，Task 管一项工作，Dispatch 管一次执行。</strong></p>
+<p>例如，准备一篇技术文章可以拆成“搜集资料 → 写初稿 → 校对事实和表达”。“写初稿”依赖资料搜集完成；校对又依赖初稿。这些先后关系组成 Task 图。资料搜集可以交给一个擅长研究的 Worker，初稿交给写作 Worker，协调者负责检查结果是否满足要求。</p>
+<p>Run 本身不会自动替你安排所有 Worker。它提供协作范围和收件箱；协调者仍需要创建 Task、查看哪些工作已经就绪，并启动 Worker。</p>
+<h2 id="三、什么时候值得拆分？"><a href="#三、什么时候值得拆分？" class="headerlink" title="三、什么时候值得拆分？"></a>三、什么时候值得拆分？</h2><p>适合编排的任务通常有以下特点：</p>
+<ul>
+<li><strong>步骤之间存在依赖</strong>：例如先分析需求，再实现，最后检查。</li>
+<li><strong>有可并行的部分</strong>：例如分别调研几个互不依赖的主题。</li>
+<li><strong>需要不同专长</strong>：研究、写作、代码审查可以交给不同 Agent。</li>
+<li><strong>需要跟踪交付状态</strong>：任务可能持续一段时间，或需要等待人工决定。</li>
+</ul>
+<p>如果工作简单、步骤彼此紧密且共享大量上下文，直接让一个 Agent 完成通常更省事。拆分的单位最好是能独立说明输入、产出和完成标准的工作，而不是把每个小动作都建成 Task。</p>
+<h2 id="四、从一个-Worker-开始"><a href="#四、从一个-Worker-开始" class="headerlink" title="四、从一个 Worker 开始"></a>四、从一个 Worker 开始</h2><p>Orca CLI 适合把流程写清楚并持续跟踪。先确认本机安装了哪些 Agent：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">orca agent installed --json</span><br></pre></td></tr></table></figure>
+
+<p>选一个已安装的 Agent ID，给它一项描述清楚的任务：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">orca orchestration worker-start \</span><br><span class="line">  --environment <span class="built_in">local</span> \</span><br><span class="line">  --spec <span class="string">&quot;阅读文章草稿，检查技术表述是否准确，并列出需要修改的段落&quot;</span> \</span><br><span class="line">  --worktree current \</span><br><span class="line">  --agent codex</span><br></pre></td></tr></table></figure>
+
+<p>把 <code>codex</code> 换成 <code>agent installed</code> 输出中的可用 ID。<code>--spec</code> 写任务要求；<code>--worktree current</code> 表示在当前工作区执行。使用 <code>--spec</code> 启动 Worker 时，Orca 会创建一个 Task：如果当前协调者还没有绑定 Run，就新建并绑定一个；如果已有绑定的 Run，就在该 Run 中创建 Task。启动回执会说明实际使用的 Run。</p>
+<p>任务描述尽量包含三部分：<strong>要完成什么、需要参考什么、交付物长什么样</strong>。比如“核对 API 参数”太宽泛，可以改成“根据项目中的接口定义检查 README 参数表，返回不一致项及对应文件位置，不直接修改文件”。</p>
+<h2 id="五、把复杂工作拆成-Task-图"><a href="#五、把复杂工作拆成-Task-图" class="headerlink" title="五、把复杂工作拆成 Task 图"></a>五、把复杂工作拆成 Task 图</h2><p>当任务有明确的多个阶段时，先创建 Run，再建立 Task。下面以撰写一篇教程为例：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 创建一次协作 Run</span></span><br><span class="line">orca orchestration run-create --environment <span class="built_in">local</span> --objective <span class="string">&quot;完成一篇 Orca 使用教程&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 将回执中的 Run ID 填入下面的占位符，再创建第一个 Task：资料整理</span></span><br><span class="line">orca orchestration task-create \</span><br><span class="line">  --environment <span class="built_in">local</span> \</span><br><span class="line">  --run <span class="string">&quot;&lt;Run ID&gt;&quot;</span> \</span><br><span class="line">  --task-title <span class="string">&quot;整理资料&quot;</span> \</span><br><span class="line">  --spec <span class="string">&quot;梳理指定主题的可靠资料，输出要点和来源链接&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>CLI 会返回 Run 和 Task 的记录。保存后续命令需要的 Task ID，再创建依赖前序任务的阶段：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 初稿依赖资料整理完成</span></span><br><span class="line">orca orchestration task-create \</span><br><span class="line">  --environment <span class="built_in">local</span> \</span><br><span class="line">  --run <span class="string">&quot;&lt;Run ID&gt;&quot;</span> \</span><br><span class="line">  --task-title <span class="string">&quot;撰写初稿&quot;</span> \</span><br><span class="line">  --spec <span class="string">&quot;依据资料整理结果写出结构完整的中文初稿&quot;</span> \</span><br><span class="line">  --deps <span class="string">&#x27;[&quot;&lt;资料整理的Task ID&gt;&quot;]&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 校对依赖初稿完成</span></span><br><span class="line">orca orchestration task-create \</span><br><span class="line">  --environment <span class="built_in">local</span> \</span><br><span class="line">  --run <span class="string">&quot;&lt;Run ID&gt;&quot;</span> \</span><br><span class="line">  --task-title <span class="string">&quot;校对文章&quot;</span> \</span><br><span class="line">  --spec <span class="string">&quot;检查事实、结构和语言，输出问题及修改建议&quot;</span> \</span><br><span class="line">  --deps <span class="string">&#x27;[&quot;&lt;撰写初稿的Task ID&gt;&quot;]&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p><code>--deps</code> 接收 JSON 数组，里面填写前置 Task 的 ID。尚未满足依赖的工作不会出现在就绪列表中。要查看当前可以派工的任务：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">orca orchestration task-list --environment <span class="built_in">local</span> --run <span class="string">&quot;&lt;Run ID&gt;&quot;</span> --ready --brief</span><br></pre></td></tr></table></figure>
+
+<p>协调者根据结果启动 Worker：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">orca orchestration worker-start \</span><br><span class="line">  --environment <span class="built_in">local</span> \</span><br><span class="line">  --run <span class="string">&quot;&lt;Run ID&gt;&quot;</span> \</span><br><span class="line">  --task <span class="string">&quot;&lt;就绪的Task ID&gt;&quot;</span> \</span><br><span class="line">  --worktree current \</span><br><span class="line">  --agent codex</span><br></pre></td></tr></table></figure>
+
+<p>阶段之间存在依赖时按顺序推进；互不依赖的 Task 可以分别派给不同 Worker。每轮查看就绪任务后再安排下一批工作，避免让 Worker 在前置结果还没出来时猜测上下文。</p>
+<h2 id="六、选择合适的工作区"><a href="#六、选择合适的工作区" class="headerlink" title="六、选择合适的工作区"></a>六、选择合适的工作区</h2><p><code>--worktree</code> 决定 Worker 在哪里工作，选择时要考虑是否会同时改动相同文件：</p>
+<table>
+<thead>
+<tr>
+<th>选择</th>
+<th>适用情况</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>current</code></td>
+<td>当前工作区；适合顺序执行，或仅阅读分析的任务</td>
+</tr>
+<tr>
+<td><code>new-child</code></td>
+<td>创建当前工作区下的独立 Git worktree；适合并行开发、避免同时写入同一份文件</td>
+</tr>
+<tr>
+<td><code>new-top-level</code></td>
+<td>创建没有父工作区的独立 Git worktree；用于明确需要独立工作区的任务</td>
+</tr>
+</tbody></table>
+<p>多个 Worker 同时编辑相同文件，容易产生冲突。并行改代码时优先给各自独立的 worktree，并将任务边界划清。不同 worktree 的未提交改动不会自动合并；需要协调者检查改动，再决定如何整合。</p>
+<p>如果任务只读，或确实需要在共享工作区内按顺序完成，可以使用 <code>current</code>。新建 worktree 时，Orca 可能执行项目配置的 setup；具体结果以启动命令的回执为准。</p>
+<h2 id="七、状态、消息和人工决策"><a href="#七、状态、消息和人工决策" class="headerlink" title="七、状态、消息和人工决策"></a>七、状态、消息和人工决策</h2><h3 id="查看进度与结果"><a href="#查看进度与结果" class="headerlink" title="查看进度与结果"></a>查看进度与结果</h3><p>查看 Run 中的 Task：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">orca orchestration task-list --environment <span class="built_in">local</span> --run <span class="string">&quot;&lt;Run ID&gt;&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>要查看某次派工的执行记录和 Worker 报告，可以读取对应 Dispatch：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">orca orchestration worker-read --environment <span class="built_in">local</span> --dispatch <span class="string">&quot;&lt;Dispatch ID&gt;&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>常见状态包括 <code>pending</code>、<code>ready</code>、<code>dispatched</code>、<code>completed</code>、<code>failed</code> 和 <code>blocked</code>。状态回答“这项工作目前处于什么阶段”；Worker 的完成报告则说明“做了什么、发现了什么、还剩什么”。看到 <code>failed</code> 时应先看失败原因，再决定是否修订任务或重新派工。</p>
+<p>被派工的 Worker 应在结束时汇报交付结果；失败也应明确说明阻塞原因。Orca 会将 Worker 的完成报告关联到对应 Dispatch 和 Task。不要只看终端是否停止来判断任务完成。</p>
+<h3 id="给-Worker-发送消息"><a href="#给-Worker-发送消息" class="headerlink" title="给 Worker 发送消息"></a>给 Worker 发送消息</h3><p>要补充要求或回答 Worker 的问题，可以向 Dispatch 发送消息：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">orca orchestration send \</span><br><span class="line">  --environment <span class="built_in">local</span> \</span><br><span class="line">  --to dispatch:&lt;Dispatch ID&gt; \</span><br><span class="line">  --<span class="built_in">type</span> handoff \</span><br><span class="line">  --subject <span class="string">&quot;补充资料范围&quot;</span> \</span><br><span class="line">  --body <span class="string">&quot;请优先使用项目内文档，并在结果中标出引用位置。&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>较长的内容可以保存到文件，再用 <code>--body-file</code> 传入。给协调者的消息可发往 <code>run:&lt;Run ID&gt;</code>。需要回复一条具体消息时，使用 <code>orca orchestration reply --id &lt;消息 ID&gt; --body &quot;...&quot;</code>。消息的收件对象和类型要与目的匹配：提问用 <code>question</code>，交办用 <code>dispatch</code> 或 <code>handoff</code>，状态汇报用 <code>status</code>。</p>
+<h3 id="需要人工拍板时设置决策门"><a href="#需要人工拍板时设置决策门" class="headerlink" title="需要人工拍板时设置决策门"></a>需要人工拍板时设置决策门</h3><p>有些选择不适合交给 Worker 猜，例如是否采用某种设计、是否覆盖现有文件。可以让 Task 在决策门处等待：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">orca orchestration gate-create \</span><br><span class="line">  --environment <span class="built_in">local</span> \</span><br><span class="line">  --task <span class="string">&quot;&lt;Task ID&gt;&quot;</span> \</span><br><span class="line">  --question <span class="string">&quot;采用哪种输出格式？&quot;</span> \</span><br><span class="line">  --options <span class="string">&#x27;[&quot;Markdown&quot;,&quot;HTML&quot;]&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>决定后，用 <code>orca orchestration gate-resolve --environment local --id &lt;Gate ID&gt; --resolution &quot;Markdown&quot;</code> 解除阻塞。<code>--resolution</code> 应填写决定内容；对于上面的选项示例，写成 <code>Markdown</code> 就能与选项精确对应。把决策门留给确实需要人的判断，普通的执行细节应直接写进任务说明。</p>
+<h2 id="八、一个稳妥的编排节奏"><a href="#八、一个稳妥的编排节奏" class="headerlink" title="八、一个稳妥的编排节奏"></a>八、一个稳妥的编排节奏</h2><p>可以把日常流程归纳为六步：</p>
+<ol>
+<li><strong>定义目标</strong>：说清最终交付物和验收标准。</li>
+<li><strong>拆分 Task</strong>：每项工作有明确产出；用依赖表达先后顺序。</li>
+<li><strong>挑选 Worker</strong>：按工作类型选择可用 Agent，不必为每一步都换人。</li>
+<li><strong>决定工作区</strong>：顺序任务可用 <code>current</code>；并行写入时使用隔离 worktree。</li>
+<li><strong>检查就绪项和阻塞项</strong>：运行 <code>task-list --ready</code>，需要人工判断时设置决策门。</li>
+<li><strong>审阅结果再收尾</strong>：读 Worker 报告，确认交付物符合标准后再结束 Run。</li>
+</ol>
+<p>任务说明中不要放密码、API Key、私人会话记录或无关个人信息。只提供 Worker 完成工作所需的项目资料；跨工作区派工时，也要确认目标工作区确实具备所需文件和依赖。</p>
+<h2 id="九、常见问题"><a href="#九、常见问题" class="headerlink" title="九、常见问题"></a>九、常见问题</h2><h3 id="Task-建好了，为什么没有-Worker-开始工作？"><a href="#Task-建好了，为什么没有-Worker-开始工作？" class="headerlink" title="Task 建好了，为什么没有 Worker 开始工作？"></a>Task 建好了，为什么没有 Worker 开始工作？</h3><p>创建 Task 不等于自动启动 Worker。先运行 <code>orca orchestration task-list --environment local --run &quot;&lt;Run ID&gt;&quot; --ready --brief</code> 找到就绪项，再用 <code>worker-start --task &lt;Task ID&gt;</code> 派工。</p>
+<h3 id="为什么一个-Task-还不能执行？"><a href="#为什么一个-Task-还不能执行？" class="headerlink" title="为什么一个 Task 还不能执行？"></a>为什么一个 Task 还不能执行？</h3><p>查看依赖的 Task 是否完成，或该 Task 是否处于 <code>blocked</code>。如果等待的是人工决定，查看并解决对应的 Gate；如果等待的是 Worker 结果，先检查 Dispatch 和报告。</p>
+<h3 id="Worker-失败后怎么办？"><a href="#Worker-失败后怎么办？" class="headerlink" title="Worker 失败后怎么办？"></a>Worker 失败后怎么办？</h3><p>先读失败报告，区分任务描述不清、缺少文件、环境问题或执行本身失败。修复原因后再重试；不要因为没有消息或进程暂时不可见，就认定任务已经成功或彻底退出。</p>
+<h3 id="所有工作都需要建-Run-吗？"><a href="#所有工作都需要建-Run-吗？" class="headerlink" title="所有工作都需要建 Run 吗？"></a>所有工作都需要建 Run 吗？</h3><p>不需要。单个任务可以直接使用 <code>worker-start --spec ...</code>。需要组织多项 Task、维护依赖图或单独管理一组协作消息时，再显式创建 Run。</p>
+<h2 id="官方参考资料"><a href="#官方参考资料" class="headerlink" title="官方参考资料"></a>官方参考资料</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://orca.dev/docs/cli/orchestration">Orchestration 使用指南</a></li>
+<li><a target="_blank" rel="noopener" href="https://orca.dev/docs/cli/overview">Orca CLI 概览</a></li>
+<li><a target="_blank" rel="noopener" href="https://orca.dev/docs/cli/reference">Orca CLI 命令参考</a></li>
+<li><a target="_blank" rel="noopener" href="https://github.com/stablyai/orca/blob/main/skill-guides/orchestration.md">Orchestration Skill Guide</a></li>
+</ul>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>Orca Orchestration 的关键是把协作过程说清楚并留下可追踪记录：<strong>Run 管项目范围，Task 管工作和依赖，Dispatch 记录派工执行，Worker 负责产出。</strong> 从一个小任务开始，只有在确实存在阶段依赖、并行空间或跟踪需要时再扩展成 Task 图。命令选项可能随 Orca 更新而变化，使用前可通过 <code>orca orchestration &lt;命令&gt; --help</code> 和 <code>orca skills get orchestration</code> 查看当前版本说明。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/2026/" rel="tag"># 2026</a>
+              <a href="/tags/AI-Agent/" rel="tag"># AI Agent</a>
+              <a href="/tags/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/" rel="tag"># 效率工具</a>
+              <a href="/tags/%E5%A4%9AAgent/" rel="tag"># 多Agent</a>
+              <a href="/tags/Orca/" rel="tag"># Orca</a>
+              <a href="/tags/Agent%E7%BC%96%E6%8E%92/" rel="tag"># Agent编排</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/04/large-file-download-sop/" rel="prev" title="大文件下载 SOP：从检查链接到续传和校验">
+                  <i class="fa fa-angle-left"></i> 大文件下载 SOP：从检查链接到续传和校验
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">菜菜的黄</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/pisces/" rel="noopener" target="_blank">NexT.Pisces</a> 强力驱动
+  </div><!-- 在网页底部添加网站运行时间 -->
+<span id="sitetime">载入网页运行天数...</span>
+<script>
+    var now = new Date();
+    function createtime() {
+        var grt= new Date("2021/08/08 8:00:00");//此处修改你的建站时间或者网站上线时间
+        now.setTime(now.getTime()+250);
+        days = (now - grt ) / 1000 / 60 / 60 / 24; dnum = Math.floor(days);
+        hours = (now - grt ) / 1000 / 60 / 60 - (24 * dnum); hnum = Math.floor(hours);
+        if(String(hnum).length ==1 ){hnum = "0" + hnum;} minutes = (now - grt ) / 1000 /60 - (24 * 60 * dnum) - (60 * hnum);
+        mnum = Math.floor(minutes); if(String(mnum).length ==1 ){mnum = "0" + mnum;}
+        seconds = (now - grt ) / 1000 - (24 * 60 * 60 * dnum) - (60 * 60 * hnum) - (60 * mnum);
+        snum = Math.round(seconds); if(String(snum).length ==1 ){snum = "0" + snum;}
+        document.getElementById("sitetime").innerHTML = "已运行"+" "+dnum+" "+"天"+" "+hnum+" "+"时"+" "+mnum+" "+"分"+" "+snum+" "+"秒";//中文字符要加""
+    }
+setInterval("createtime()",250);
+</script>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>
